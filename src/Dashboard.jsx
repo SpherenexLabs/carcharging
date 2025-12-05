@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { ref, onValue, update } from 'firebase/database';
+import { ref, onValue, update, push } from 'firebase/database';
 import { signOut } from 'firebase/auth';
 import { auth, database } from './firebase';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import './Dashboard.css';
 
 const GOOGLE_MAPS_API_KEY = 'AIzaSyB28W9mF0phYG8dR6hcUPyn1NIsC-bm0tE';
@@ -27,6 +28,10 @@ const Dashboard = () => {
   const [currentLocation, setCurrentLocation] = useState(null);
   const [nearbyStations, setNearbyStations] = useState([]);
   const [loadingLocation, setLoadingLocation] = useState(false);
+  const [voltageHistory, setVoltageHistory] = useState([]);
+  const [currentHistory, setCurrentHistory] = useState([]);
+  const [powerHistory, setPowerHistory] = useState([]);
+  const [paymentHistory, setPaymentHistory] = useState([]);
 
   useEffect(() => {
     // Listen to all station data - try root first, then specific path
@@ -55,8 +60,68 @@ const Dashboard = () => {
       console.error('Firebase error:', error);
     });
 
-    return () => unsubscribe();
+    // Load payment history
+    const historyRef = ref(database, 'paymentHistory');
+    const unsubscribeHistory = onValue(historyRef, (snapshot) => {
+      const historyData = snapshot.val();
+      if (historyData) {
+        const historyArray = Object.entries(historyData).map(([key, value]) => ({
+          id: key,
+          ...value
+        }));
+        // Sort by timestamp descending (newest first)
+        historyArray.sort((a, b) => b.timestamp - a.timestamp);
+        setPaymentHistory(historyArray);
+      }
+    });
+
+    return () => {
+      unsubscribe();
+      unsubscribeHistory();
+    };
   }, []);
+
+  // Collect real-time data for graphs
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const now = new Date().toLocaleTimeString();
+      
+      // Update voltage history
+      setVoltageHistory(prev => {
+        const newData = [...prev, {
+          time: now,
+          carVoltage: parseFloat(carData.Voltage) || 0,
+          stationVoltage: parseFloat(inforData.V) || 0
+        }];
+        // Keep only last 20 data points
+        return newData.slice(-20);
+      });
+
+      // Update current history
+      setCurrentHistory(prev => {
+        const newData = [...prev, {
+          time: now,
+          carCurrent: parseFloat(carData.Current) || 0,
+          stationCurrent: parseFloat(inforData.I) || 0
+        }];
+        return newData.slice(-20);
+      });
+
+      // Update power history
+      setPowerHistory(prev => {
+        const carPower = (parseFloat(carData.Current) || 0) * (parseFloat(carData.Voltage) || 0);
+        const stationPower = parseFloat(inforData.P) || 0;
+        const newData = [...prev, {
+          time: now,
+          carPower: carPower,
+          stationPower: stationPower
+        }];
+        return newData.slice(-20);
+      });
+    }, 2000); // Update every 2 seconds
+
+    return () => clearInterval(interval);
+  }, [carData, inforData]);
 
   useEffect(() => {
     let interval;
@@ -140,6 +205,18 @@ const Dashboard = () => {
           const stationRef = ref(database, stationPath);
           await update(stationRef, {
             Charging: "1"
+          });
+          
+          // Save payment to history
+          const historyRef = ref(database, 'paymentHistory');
+          await push(historyRef, {
+            timestamp: Date.now(),
+            date: new Date().toLocaleString(),
+            station: `Station ${detectedStationId}`,
+            stationLocation: STATIONS_LOCATIONS[detectedStationId - 1].location,
+            duration: chargingMinutes,
+            amount: totalCost,
+            status: 'Completed'
           });
           
           setProcessingPayment(false);
@@ -355,6 +432,56 @@ const Dashboard = () => {
               )}
             </section>
 
+            {/* Real-time Graphs Section - Always Visible */}
+            <section className="section graphs-section">
+              <h2>📊 Real-Time Monitoring</h2>
+              
+              <div className="graph-container">
+                <h3>Voltage (V)</h3>
+                <ResponsiveContainer width="100%" height={250}>
+                  <LineChart data={voltageHistory}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="time" tick={{fontSize: 12}} />
+                    <YAxis />
+                    <Tooltip />
+                    <Legend />
+                    <Line type="monotone" dataKey="carVoltage" stroke="#8884d8" name="Car Voltage" strokeWidth={2} />
+                    <Line type="monotone" dataKey="stationVoltage" stroke="#82ca9d" name="Station Voltage" strokeWidth={2} />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+
+              <div className="graph-container">
+                <h3>Current (A)</h3>
+                <ResponsiveContainer width="100%" height={250}>
+                  <LineChart data={currentHistory}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="time" tick={{fontSize: 12}} />
+                    <YAxis />
+                    <Tooltip />
+                    <Legend />
+                    <Line type="monotone" dataKey="carCurrent" stroke="#ff7300" name="Car Current" strokeWidth={2} />
+                    <Line type="monotone" dataKey="stationCurrent" stroke="#387908" name="Station Current" strokeWidth={2} />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+
+              <div className="graph-container">
+                <h3>Power (W)</h3>
+                <ResponsiveContainer width="100%" height={250}>
+                  <LineChart data={powerHistory}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="time" tick={{fontSize: 12}} />
+                    <YAxis />
+                    <Tooltip />
+                    <Legend />
+                    <Line type="monotone" dataKey="carPower" stroke="#d62728" name="Car Power" strokeWidth={2} />
+                    <Line type="monotone" dataKey="stationPower" stroke="#9467bd" name="Station Power" strokeWidth={2} />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </section>
+
             {/* Payment Processing */}
             {detectedStationId && (
               <>
@@ -507,6 +634,42 @@ const Dashboard = () => {
                 )}
               </>
             )}
+
+            {/* Payment History Section */}
+            <section className="section payment-history-section">
+              <h2>💳 Payment History</h2>
+              {paymentHistory.length > 0 ? (
+                <div className="payment-history-table">
+                  <div className="table-header">
+                    <div className="table-cell">Date & Time</div>
+                    <div className="table-cell">Station</div>
+                    <div className="table-cell">Duration</div>
+                    <div className="table-cell">Amount</div>
+                    <div className="table-cell">Status</div>
+                  </div>
+                  {paymentHistory.map((payment) => (
+                    <div key={payment.id} className="table-row">
+                      <div className="table-cell">{payment.date}</div>
+                      <div className="table-cell">
+                        <strong>{payment.station}</strong>
+                        <br />
+                        <span className="location-text">{payment.stationLocation}</span>
+                      </div>
+                      <div className="table-cell">{payment.duration} min</div>
+                      <div className="table-cell">₹{payment.amount}</div>
+                      <div className="table-cell">
+                        <span className="status-badge status-completed">{payment.status}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="no-history-message">
+                  <p>📋 No payment history available</p>
+                  <p className="sub-text">Your charging transactions will appear here</p>
+                </div>
+              )}
+            </section>
           </>
         ) : (
           <>
