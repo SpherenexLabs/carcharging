@@ -1,0 +1,519 @@
+.dashboard-container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+}
+
+.dashboard-header {
+  background: white;
+  padding: 20px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.dashboard-header h1 {
+  margin: 0;
+  color: #667eea;
+  font-size: 28px;
+}
+
+.logout-button {
+  background: #e53e3e;
+  color: white;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.logout-button:hover {
+  background: #c53030;
+}
+
+.dashboard-content {
+  padding: 40px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.section {
+  background: white;
+  border-radius: 16px;
+  padding: 30px;
+  margin-bottom: 30px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.section h2 {
+  margin: 0 0 24px 0;
+  color: #333;
+  font-size: 24px;
+}
+
+/* Station Selection */
+.stations-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.station-card {
+  border: 2px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 20px;
+  transition: all 0.3s;
+  background: #f9fafb;
+}
+
+.station-card.selected {
+  border-color: #667eea;
+  background: #f0f4ff;
+  box-shadow: 0 8px 20px rgba(102, 126, 234, 0.2);
+  transform: scale(1.02);
+}
+
+.station-card.detected {
+  border-color: #48bb78;
+}
+
+.no-detection-message {
+  text-align: center;
+  padding: 20px;
+  margin-top: 20px;
+  background: #fff5e6;
+  border: 2px solid #f59e0b;
+  border-radius: 12px;
+  color: #92400e;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.station-card h3 {
+  margin: 0 0 8px 0;
+  color: #333;
+  font-size: 20px;
+}
+
+.station-card .location {
+  color: #666;
+  font-size: 14px;
+  margin: 0 0 16px 0;
+}
+
+.station-status {
+  margin-bottom: 16px;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.status-badge.available {
+  background: #c6f6d5;
+  color: #22543d;
+}
+
+.status-badge.unavailable {
+  background: #fed7d7;
+  color: #742a2a;
+}
+
+.station-details {
+  border-top: 1px solid #e0e0e0;
+  padding-top: 12px;
+  font-size: 14px;
+}
+
+.station-details p {
+  margin: 6px 0;
+  color: #555;
+}
+
+/* Payment Section */
+.payment-card {
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.payment-input {
+  margin-bottom: 24px;
+}
+
+.payment-input label {
+  display: block;
+  margin-bottom: 8px;
+  color: #333;
+  font-weight: 600;
+}
+
+.minutes-input {
+  width: 100%;
+  padding: 12px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.minutes-input:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+.rate-info {
+  margin-top: 8px;
+  color: #666;
+  font-size: 14px;
+  text-align: center;
+}
+
+.payment-summary {
+  background: #f7fafc;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  color: #555;
+  font-size: 16px;
+}
+
+.summary-row.total {
+  border-top: 2px solid #e0e0e0;
+  padding-top: 12px;
+  margin-top: 12px;
+  font-weight: 700;
+  font-size: 20px;
+  color: #333;
+}
+
+.start-charging-button {
+  width: 100%;
+  background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+  color: white;
+  border: none;
+  padding: 16px;
+  border-radius: 8px;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.start-charging-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(72, 187, 120, 0.3);
+}
+
+.start-charging-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.payment-success {
+  text-align: center;
+  margin-top: 16px;
+}
+
+.success-message {
+  color: #38a169;
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  padding: 12px;
+  background: #c6f6d5;
+  border-radius: 8px;
+}
+
+/* Nearby Stations Section */
+.nearby-stations-section {
+  background: #fff;
+}
+
+.nearby-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.location-button {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.location-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
+}
+
+.location-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.current-location-display {
+  margin-bottom: 24px;
+  padding: 16px;
+  background: linear-gradient(135deg, #f0f4ff 0%, #e6f2ff 100%);
+  border-radius: 12px;
+  border-left: 4px solid #667eea;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.1);
+}
+
+.location-label {
+  color: #667eea;
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 8px 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.location-address {
+  color: #333;
+  font-size: 16px;
+  font-weight: 500;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.current-location-text {
+  color: #666;
+  font-size: 14px;
+  margin-bottom: 20px;
+  padding: 10px;
+  background: #f0f4ff;
+  border-radius: 6px;
+  border-left: 4px solid #667eea;
+}
+
+.nearby-stations-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.nearby-station-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  background: #f9fafb;
+  border: 2px solid #e0e0e0;
+  border-radius: 12px;
+  transition: all 0.3s;
+}
+
+.nearby-station-card:hover {
+  border-color: #667eea;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.1);
+  transform: translateY(-2px);
+}
+
+.nearby-station-info h4 {
+  margin: 0 0 8px 0;
+  color: #333;
+  font-size: 18px;
+}
+
+.nearby-address {
+  color: #666;
+  margin: 4px 0;
+  font-size: 14px;
+}
+
+.nearby-distance {
+  color: #667eea;
+  font-weight: 600;
+  margin: 8px 0 0 0;
+  font-size: 14px;
+}
+
+.directions-button {
+  background: #48bb78;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.3s;
+  display: inline-block;
+}
+
+.directions-button:hover {
+  background: #38a169;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(72, 187, 120, 0.3);
+}
+
+.no-stations-message {
+  text-align: center;
+  padding: 20px;
+  color: #666;
+  font-style: italic;
+}
+
+/* Charging Section */
+.charging-section {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.charging-card {
+  text-align: center;
+}
+
+.charging-header h3 {
+  margin: 0 0 4px 0;
+  color: #333;
+  font-size: 24px;
+}
+
+.charging-header p {
+  margin: 0 0 30px 0;
+  color: #666;
+  font-size: 16px;
+}
+
+.charging-timer {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 20px;
+  padding: 40px;
+  margin-bottom: 30px;
+}
+
+.timer-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.timer-display .time {
+  font-size: 72px;
+  font-weight: 700;
+  color: white;
+  font-family: 'Courier New', monospace;
+}
+
+.timer-display .label {
+  font-size: 18px;
+  color: rgba(255, 255, 255, 0.9);
+  margin-top: 8px;
+}
+
+.station-info-card,
+.infor-card,
+.car-card {
+  background: #f7fafc;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 20px;
+  text-align: left;
+}
+
+.station-info-card h4,
+.infor-card h4,
+.car-card h4 {
+  margin: 0 0 20px 0;
+  color: #333;
+  font-size: 18px;
+  text-align: center;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.info-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px;
+  background: white;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+}
+
+.info-item .label {
+  color: #666;
+  font-weight: 500;
+}
+
+.info-item .value {
+  color: #333;
+  font-weight: 600;
+}
+
+.info-item .value.status-active {
+  color: #38a169;
+}
+
+.info-item .value.status-detected {
+  color: #38a169;
+  font-weight: 700;
+}
+
+/* Selected Station Section */
+.selected-station-section {
+  background: linear-gradient(135deg, #f0f4ff 0%, #e6f2ff 100%);
+  border: 2px solid #667eea;
+}
+
+.selected-station-section h2 {
+  color: #667eea;
+  margin-bottom: 24px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .dashboard-header {
+    padding: 16px 20px;
+  }
+
+  .dashboard-header h1 {
+    font-size: 20px;
+  }
+
+  .dashboard-content {
+    padding: 20px;
+  }
+
+  .stations-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .timer-display .time {
+    font-size: 48px;
+  }
+
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+}
