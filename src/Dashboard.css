@@ -18,6 +18,27 @@
   pointer-events: none;
 }
 
+.smart-section {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  padding: 0 !important;
+}
+
+.scheduling-section {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  padding: 0 !important;
+}
+
+.grid-section {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  padding: 0 !important;
+}
+
 .dashboard-header {
   background: rgba(255, 255, 255, 0.15);
   padding: 1.5rem 2.5rem;
@@ -191,11 +212,87 @@
   border-top: 1px solid #e0e0e0;
   padding-top: 12px;
   font-size: 14px;
+  margin-bottom: 12px;
 }
 
 .station-details p {
   margin: 6px 0;
   color: #555;
+}
+
+/* Global Power Information */
+.global-power-info {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(139, 92, 246, 0.2) 100%);
+  border-radius: 16px;
+  padding: 1.5rem 2rem;
+  margin-bottom: 2rem;
+  border: 2px solid rgba(139, 92, 246, 0.4);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 25px rgba(139, 92, 246, 0.2);
+}
+
+.global-power-info h3 {
+  margin: 0 0 1.2rem 0;
+  color: white;
+  font-size: 1.3rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.power-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.power-metric {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 12px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.power-metric:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+}
+
+.metric-label {
+  color: #7e22ce;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.metric-value {
+  color: #1e3c72;
+  font-weight: 800;
+  font-size: 1.4rem;
+}
+
+.station-power-info {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.15) 100%);
+  border-radius: 12px;
+  padding: 12px;
+  margin-top: 12px;
+  border: 1px solid rgba(99, 102, 241, 0.3);
+}
+
+.station-power-info p {
+  margin: 6px 0;
+  color: #1e3c72;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.station-power-info strong {
+  color: #7e22ce;
 }
 
 /* Payment Section */
@@ -580,6 +677,12 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 16px;
+}
+
+.battery-level {
+  font-weight: 800 !important;
+  color: #10b981 !important;
+  font-size: 1.1em !important;
 }
 
 .info-item {

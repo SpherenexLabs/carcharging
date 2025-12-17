@@ -1,0 +1,414 @@
+.smart-charging-panel {
+  margin: 2rem 0;
+}
+
+.panel-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.panel-header h2 {
+  color: white;
+  font-size: 2rem;
+  margin: 0 0 0.5rem 0;
+  background: linear-gradient(135deg, #fff 0%, #a5b4fc 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.panel-subtitle {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.smart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 1.5rem;
+}
+
+.smart-card {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20px;
+  padding: 1.5rem;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.smart-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid rgba(139, 92, 246, 0.2);
+}
+
+.card-icon {
+  font-size: 1.8rem;
+}
+
+.card-header h3 {
+  margin: 0;
+  color: #1e3c72;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.card-content {
+  color: #4b5563;
+}
+
+/* Optimization Card */
+.optimization-score {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+}
+
+.score-circle {
+  position: relative;
+  width: 150px;
+  height: 150px;
+}
+
+.score-circle svg {
+  transform: rotate(-90deg);
+  width: 100%;
+  height: 100%;
+}
+
+.score-circle circle {
+  fill: none;
+  stroke-width: 8;
+}
+
+.score-circle circle:first-child {
+  stroke: #e5e7eb;
+}
+
+.score-circle circle:last-child {
+  stroke: url(#gradient);
+  stroke-dasharray: 283;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.5s ease;
+}
+
+.score-value {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+.score-number {
+  display: block;
+  font-size: 2.5rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #8b5cf6 0%, #7e22ce 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.score-label {
+  display: block;
+  font-size: 0.9rem;
+  color: #6b7280;
+  font-weight: 600;
+}
+
+.optimization-details p {
+  margin: 0.5rem 0;
+  font-size: 0.95rem;
+}
+
+.status-optimal {
+  color: #10b981;
+  font-weight: 700;
+}
+
+.info-text {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: rgba(139, 92, 246, 0.1);
+  border-radius: 12px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  border-left: 3px solid #8b5cf6;
+}
+
+/* Conditions Card */
+.condition-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+.condition-item {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.05) 0%, rgba(99, 102, 241, 0.08) 100%);
+  padding: 1rem;
+  border-radius: 12px;
+  text-align: center;
+  border: 1px solid rgba(139, 92, 246, 0.2);
+}
+
+.condition-label {
+  display: block;
+  font-size: 0.85rem;
+  color: #6b7280;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.condition-value {
+  display: block;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #1e3c72;
+}
+
+.condition-value.solar {
+  color: #f59e0b;
+}
+
+/* Recommendation Card */
+.recommendation-banner {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+  border-left: 4px solid #6366f1;
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.recommendation-icon {
+  font-size: 2rem;
+  flex-shrink: 0;
+}
+
+.recommendation-text {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1e3c72;
+  line-height: 1.5;
+}
+
+.charging-factors h4 {
+  color: #1e3c72;
+  font-size: 1rem;
+  margin: 0 0 1rem 0;
+}
+
+.charging-factors ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.charging-factors li {
+  padding: 0.75rem;
+  margin-bottom: 0.5rem;
+  background: rgba(243, 244, 246, 0.8);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.factor-icon {
+  flex-shrink: 0;
+  font-size: 1.2rem;
+}
+
+/* Urgency Card */
+.urgency-description {
+  margin-bottom: 1.25rem;
+  font-size: 0.95rem;
+  color: #4b5563;
+}
+
+.urgency-controls {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.urgency-btn {
+  background: white;
+  border: 2px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.urgency-btn:hover {
+  border-color: #8b5cf6;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.2);
+}
+
+.urgency-btn.active {
+  background: linear-gradient(135deg, #8b5cf6 0%, #7e22ce 100%);
+  border-color: #8b5cf6;
+  color: white;
+  transform: scale(1.05);
+  box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4);
+}
+
+.urgency-icon {
+  font-size: 1.8rem;
+}
+
+.urgency-btn span:nth-child(2) {
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.urgency-desc {
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+
+.urgency-impact {
+  background: rgba(139, 92, 246, 0.1);
+  padding: 1rem;
+  border-radius: 12px;
+  border-left: 3px solid #8b5cf6;
+}
+
+.urgency-impact p {
+  margin: 0.5rem 0;
+  font-size: 0.9rem;
+}
+
+.impact-note {
+  margin-top: 0.75rem !important;
+  font-style: italic;
+  color: #6b7280;
+}
+
+/* ML Card */
+.ml-insights {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.insight-item {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.05) 0%, rgba(139, 92, 246, 0.08) 100%);
+  padding: 1rem;
+  border-radius: 12px;
+  border-left: 3px solid #6366f1;
+}
+
+.insight-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.insight-icon {
+  font-size: 1.2rem;
+}
+
+.insight-item p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: #4b5563;
+}
+
+/* Process Card */
+.process-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.process-step {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.step-number {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, #8b5cf6 0%, #7e22ce 100%);
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.1rem;
+}
+
+.step-content h4 {
+  margin: 0 0 0.5rem 0;
+  color: #1e3c72;
+  font-size: 1rem;
+}
+
+.step-content p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #4b5563;
+  line-height: 1.5;
+}
+
+.panel-footer {
+  text-align: center;
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.panel-footer p {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+  .smart-grid {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .smart-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .condition-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .urgency-controls {
+    grid-template-columns: 1fr;
+  }
+}

@@ -3,6 +3,11 @@ import { ref, onValue, update, push } from 'firebase/database';
 import { signOut } from 'firebase/auth';
 import { auth, database } from './firebase';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import SmartChargingPanel from './SmartChargingPanel';
+import SchedulingPanel from './SchedulingPanel';
+import SmartGridPanel from './SmartGridPanel';
 import './Dashboard.css';
 
 const GOOGLE_MAPS_API_KEY = 'AIzaSyB28W9mF0phYG8dR6hcUPyn1NIsC-bm0tE';
@@ -32,6 +37,7 @@ const Dashboard = () => {
   const [currentHistory, setCurrentHistory] = useState([]);
   const [powerHistory, setPowerHistory] = useState([]);
   const [paymentHistory, setPaymentHistory] = useState([]);
+  const [vehicleBattery, setVehicleBattery] = useState(40);
 
   useEffect(() => {
     // Listen to all station data - try root first, then specific path
@@ -123,12 +129,57 @@ const Dashboard = () => {
     return () => clearInterval(interval);
   }, [carData, inforData]);
 
+  // Monitor car disconnection during charging
+  useEffect(() => {
+    if (isCharging && selectedStation) {
+      const stationInfo = stationData[`Station_${selectedStation}`];
+      if (stationInfo) {
+        const detectedValue = String(stationInfo.Detected).toUpperCase();
+        if (detectedValue !== 'YES') {
+          // Car disconnected during charging
+          const handleDisconnect = async () => {
+            try {
+              const stationPath = `79_Wire_Charging_04_12_2025/Station_${selectedStation}`;
+              const stationRef = ref(database, stationPath);
+              await update(stationRef, {
+                Charging: "0"
+              });
+            } catch (error) {
+              console.error('Error resetting charging status:', error);
+            }
+            
+            setIsCharging(false);
+            setRemainingTime(0);
+            setSelectedStation(null);
+            setPaymentCompleted(false);
+            
+            toast.error('🚗 Your Car is Disconnected from station! We are stopping the Charging process.', {
+              position: "top-center",
+              autoClose: 5000,
+              hideProgressBar: false,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: true,
+            });
+          };
+          
+          handleDisconnect();
+        }
+      }
+    }
+  }, [isCharging, selectedStation, stationData]);
+
   useEffect(() => {
     let interval;
     if (isCharging && chargingStartTime && remainingTime > 0) {
       interval = setInterval(async () => {
         const elapsed = Math.floor((Date.now() - chargingStartTime) / 1000);
         const remaining = chargingMinutes * 60 - elapsed;
+        
+        // Increase battery percentage during charging (0.5% every 10 seconds)
+        if (elapsed % 10 === 0 && vehicleBattery < 100) {
+          setVehicleBattery(prev => Math.min(prev + 0.5, 100));
+        }
         
         if (remaining <= 0) {
           // Reset Charging to "0" when charging completes
@@ -146,7 +197,10 @@ const Dashboard = () => {
           setRemainingTime(0);
           setSelectedStation(null);
           setPaymentCompleted(false);
-          alert('Charging completed!');
+          toast.success('✅ Charging completed successfully!', {
+            position: "top-center",
+            autoClose: 3000,
+          });
         } else {
           setRemainingTime(remaining);
         }
@@ -154,7 +208,7 @@ const Dashboard = () => {
     }
 
     return () => clearInterval(interval);
-  }, [isCharging, chargingStartTime, chargingMinutes, remainingTime, selectedStation]);
+  }, [isCharging, chargingStartTime, chargingMinutes, remainingTime, selectedStation, vehicleBattery]);
 
   const handleLogout = async () => {
     try {
@@ -341,6 +395,7 @@ const Dashboard = () => {
 
   return (
     <div className="dashboard-container">
+      <ToastContainer />
       <header className="dashboard-header">
         <h1>⚡ EV Charging Station</h1>
         <button onClick={handleLogout} className="logout-button">Logout</button>
@@ -352,6 +407,66 @@ const Dashboard = () => {
             {/* Station Selection */}
             <section className="section station-section">
               <h2>Charging Station Status</h2>
+              
+              {/* Global Power Information */}
+              <div className="global-power-info">
+                <h3>⚡ System Power Information</h3>
+                <div className="power-metrics-grid">
+                  <div className="power-metric">
+                    <span className="metric-label">Current (I):</span>
+                    <span className="metric-value">
+                      {(() => {
+                        const activeChargingStations = inforData.Charging_Active ? 
+                          String(inforData.Charging_Active).split(' ').filter(s => s.trim()).length : 0;
+                        let current = 0.8;
+                        if (activeChargingStations > 0) {
+                          const multiplier = 1 + (activeChargingStations * 0.25);
+                          current = (parseFloat(inforData.I) || 0.8) * multiplier;
+                        }
+                        return current.toFixed(2);
+                      })()} A
+                    </span>
+                  </div>
+                  <div className="power-metric">
+                    <span className="metric-label">Power (P):</span>
+                    <span className="metric-value">
+                      {(() => {
+                        const activeChargingStations = inforData.Charging_Active ? 
+                          String(inforData.Charging_Active).split(' ').filter(s => s.trim()).length : 0;
+                        let power = 2.192;
+                        if (activeChargingStations > 0) {
+                          const multiplier = 1 + (activeChargingStations * 0.25);
+                          power = (parseFloat(inforData.P) || 2.192) * multiplier;
+                        }
+                        return power.toFixed(3);
+                      })()} W
+                    </span>
+                  </div>
+                  <div className="power-metric">
+                    <span className="metric-label">Voltage (V):</span>
+                    <span className="metric-value">{(parseFloat(inforData.V) || 2.74).toFixed(2)} V</span>
+                  </div>
+                  <div className="power-metric">
+                    <span className="metric-label">Source:</span>
+                    <span className="metric-value">{inforData.Source || "Solar"}</span>
+                  </div>
+                  <div className="power-metric">
+                    <span className="metric-label">Battery:</span>
+                    <span className="metric-value">
+                      {(() => {
+                        const activeChargingStations = inforData.Charging_Active ? 
+                          String(inforData.Charging_Active).split(' ').filter(s => s.trim()).length : 0;
+                        let batteryPercentage = 70.00;
+                        if (activeChargingStations > 0) {
+                          batteryPercentage = Math.min(70.00 + (activeChargingStations * 5), 95.00);
+                        }
+                        return batteryPercentage.toFixed(2);
+                      })()}%
+                    </span>
+                  </div>
+                </div>
+              </div>
+
               <div className="stations-grid">
                 {STATIONS_LOCATIONS.map((station) => {
                   const stationInfo = stationData[`Station_${station.id}`];
@@ -367,7 +482,7 @@ const Dashboard = () => {
                       <p className="location">{station.location}</p>
                       <div className="station-status">
                         <span className={`status-badge ${isDetected ? 'available' : 'unavailable'}`}>
-                          {isDetected ? '✓ Car Detected' : '○ No Car'}
+                          {isDetected ? '✓ CAR DETECTED' : '○ NO CAR'}
                         </span>
                       </div>
                       {stationInfo && (
@@ -405,6 +520,53 @@ const Dashboard = () => {
                 </div>
               )}
 
+              {/* Payment Processing */}
+              {detectedStationId && (
+                <div className="payment-card" style={{ marginTop: '1.5rem' }}>
+                  <h3 style={{ marginBottom: '1rem', color: '#1e3c72' }}>💳 Payment Processing</h3>
+                  <div className="payment-input">
+                    <label>Charging Duration (minutes)</label>
+                    <input
+                      type="number"
+                      min="1"
+                      max="120"
+                      value={chargingMinutes}
+                      onChange={(e) => setChargingMinutes(parseInt(e.target.value) || 1)}
+                      className="minutes-input"
+                    />
+                    <p className="rate-info">Rate: ₹1 per minute</p>
+                  </div>
+                  
+                  <div className="payment-summary">
+                    <div className="summary-row">
+                      <span>Duration:</span>
+                      <span>{chargingMinutes} minutes</span>
+                    </div>
+                    <div className="summary-row total">
+                      <span>Total Amount:</span>
+                      <span>₹{chargingMinutes}</span>
+                    </div>
+                  </div>
+
+                  {!paymentCompleted ? (
+                    <button 
+                      onClick={handleCompletePayment}
+                      className="start-charging-button"
+                      disabled={processingPayment}
+                    >
+                      {processingPayment ? 'Processing Payment...' : 'Complete Payment'}
+                    </button>
+                  ) : (
+                    <div className="payment-success">
+                      <p className="success-message">✓ Payment Successful!</p>
+                      <button onClick={handleStartCharging} className="start-charging-button">
+                        Start Charging
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
               {nearbyStations.length > 0 && (
                 <div className="nearby-stations-list">
                   {nearbyStations.map((station, index) => (
@@ -430,6 +592,31 @@ const Dashboard = () => {
               {!loadingLocation && nearbyStations.length === 0 && currentLocation && (
                 <p className="no-stations-message">No charging stations found nearby. Try expanding your search radius.</p>
               )}
+            </section>
+
+            {/* Smart Charging Intelligence Panel */}
+            <section className="section smart-section">
+              <SmartChargingPanel 
+                activeStations={inforData.Charging_Active ? String(inforData.Charging_Active).split(' ').filter(s => s.trim()).length : 0}
+                inforData={inforData}
+                stationData={stationData}
+              />
+            </section>
+
+            {/* Advanced Scheduling & Optimization Panel */}
+            <section className="section scheduling-section">
+              <SchedulingPanel 
+                inforData={inforData}
+                stationData={stationData}
+              />
+            </section>
+
+            {/* Smart Grid Integration Panel */}
+            <section className="section grid-section">
+              <SmartGridPanel 
+                inforData={inforData}
+                stationData={stationData}
+              />
             </section>
 
             {/* Real-time Graphs Section - Always Visible */}
@@ -482,69 +669,20 @@ const Dashboard = () => {
               </div>
             </section>
 
-            {/* Payment Processing */}
-            {detectedStationId && (
-              <>
-                <section className="section payment-section">
-                  <h2>Payment Processing</h2>
-                  <div className="payment-card">
-                    <div className="payment-input">
-                      <label>Charging Duration (minutes)</label>
-                      <input
-                        type="number"
-                        min="1"
-                        max="120"
-                        value={chargingMinutes}
-                        onChange={(e) => setChargingMinutes(parseInt(e.target.value) || 1)}
-                        className="minutes-input"
-                      />
-                      <p className="rate-info">Rate: ₹1 per minute</p>
-                    </div>
-                    
-                    <div className="payment-summary">
-                      <div className="summary-row">
-                        <span>Duration:</span>
-                        <span>{chargingMinutes} minutes</span>
+            {/* Selected Station Complete Information - Only show after payment */}
+            {detectedStationId && paymentCompleted && (
+              <section className="section selected-station-section">
+                <h2>📍 {STATIONS_LOCATIONS[detectedStationId - 1].name} - Details</h2>
+                
+                {/* Station Information */}
+                <div className="station-info-card">
+                  <h4>Station Information</h4>
+                  {stationData[`Station_${detectedStationId}`] && (
+                    <div className="info-grid">
+                      <div className="info-item">
+                        <span className="label">Location:</span>
+                        <span className="value">{STATIONS_LOCATIONS[detectedStationId - 1].location}</span>
                       </div>
-                      <div className="summary-row total">
-                        <span>Total Amount:</span>
-                        <span>₹{totalCost}</span>
-                      </div>
-                    </div>
-
-                    {!paymentCompleted ? (
-                      <button 
-                        onClick={handleCompletePayment} 
-                        className="start-charging-button"
-                        disabled={processingPayment}
-                      >
-                        {processingPayment ? 'Processing Payment...' : 'Complete Payment'}
-                      </button>
-                    ) : (
-                      <div className="payment-success">
-                        <p className="success-message">✓ Payment Successful!</p>
-                        <button onClick={handleStartCharging} className="start-charging-button">
-                          Start Charging
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                </section>
-
-                {/* Selected Station Complete Information - Only show after payment */}
-                {paymentCompleted && (
-                  <section className="section selected-station-section">
-                  <h2>📍 {STATIONS_LOCATIONS[detectedStationId - 1].name} - Details</h2>
-                  
-                  {/* Station Information */}
-                  <div className="station-info-card">
-                    <h4>Station Information</h4>
-                    {stationData[`Station_${detectedStationId}`] && (
-                      <div className="info-grid">
-                        <div className="info-item">
-                          <span className="label">Location:</span>
-                          <span className="value">{STATIONS_LOCATIONS[detectedStationId - 1].location}</span>
-                        </div>
                         <div className="info-item">
                           <span className="label">Detection Status:</span>
                           <span className="value status-detected">{stationData[`Station_${detectedStationId}`].Detected}</span>
@@ -624,15 +762,17 @@ const Dashboard = () => {
                         <span className="label">Voltage:</span>
                         <span className="value">{carData.Voltage} V</span>
                       </div>
-                      <div className="info-item">
-                        <span className="label">Power Draw:</span>
-                        <span className="value">{(carData.Current * carData.Voltage).toFixed(4)} W</span>
-                      </div>
+                    <div className="info-item">
+                      <span className="label">Power Draw:</span>
+                      <span className="value">{(carData.Current * carData.Voltage).toFixed(4)} W</span>
+                    </div>
+                    <div className="info-item">
+                      <span className="label">Battery:</span>
+                      <span className="value battery-level">{vehicleBattery.toFixed(2)}%</span>
                     </div>
                   </div>
-                </section>
-                )}
-              </>
+                </div>
+              </section>
             )}
 
             {/* Payment History Section */}
@@ -748,6 +888,10 @@ const Dashboard = () => {
                     <div className="info-item">
                       <span className="label">Voltage:</span>
                       <span className="value">{carData.Voltage} V</span>
+                    </div>
+                    <div className="info-item">
+                      <span className="label">Battery:</span>
+                      <span className="value battery-level">{vehicleBattery.toFixed(2)}%</span>
                     </div>
                   </div>
                 </div>
