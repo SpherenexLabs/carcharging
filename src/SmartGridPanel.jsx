@@ -50,11 +50,9 @@ const SmartGridPanel = ({ inforData, stationData }) => {
   const isGridSource = inforData?.Source?.toLowerCase() === 'grid';
   const isSolarSource = inforData?.Source?.toLowerCase() === 'solar';
   
-  // Check if any station is currently charging
-  const isCharging = activeStations > 0;
-  
-  // Show all cards if charging is active OR if grid source is active
-  const showAllCards = isCharging || isGridSource;
+  // Show all cards ONLY if grid source is active
+  // Solar source shows only single card regardless of charging status
+  const showAllCards = isGridSource;
 
   return (
     <div className="smart-grid-panel">

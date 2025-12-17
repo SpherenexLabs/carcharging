@@ -522,49 +522,149 @@ const Dashboard = () => {
 
               {/* Payment Processing */}
               {detectedStationId && (
-                <div className="payment-card" style={{ marginTop: '1.5rem' }}>
-                  <h3 style={{ marginBottom: '1rem', color: '#1e3c72' }}>💳 Payment Processing</h3>
-                  <div className="payment-input">
-                    <label>Charging Duration (minutes)</label>
-                    <input
-                      type="number"
-                      min="1"
-                      max="120"
-                      value={chargingMinutes}
-                      onChange={(e) => setChargingMinutes(parseInt(e.target.value) || 1)}
-                      className="minutes-input"
-                    />
-                    <p className="rate-info">Rate: ₹1 per minute</p>
-                  </div>
-                  
-                  <div className="payment-summary">
-                    <div className="summary-row">
-                      <span>Duration:</span>
-                      <span>{chargingMinutes} minutes</span>
+                <>
+                  <div className="payment-card" style={{ marginTop: '1.5rem', border: '2px solid #e5e7eb', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}>
+                    <h3 style={{ marginBottom: '1rem', color: '#1e3c72' }}>💳 Payment Processing</h3>
+                    <div className="payment-input">
+                      <label>Charging Duration (minutes)</label>
+                      <input
+                        type="number"
+                        min="1"
+                        max="120"
+                        value={chargingMinutes}
+                        onChange={(e) => setChargingMinutes(parseInt(e.target.value) || 1)}
+                        className="minutes-input"
+                      />
+                      <p className="rate-info">Rate: ₹1 per minute</p>
                     </div>
-                    <div className="summary-row total">
-                      <span>Total Amount:</span>
-                      <span>₹{chargingMinutes}</span>
+                    
+                    <div className="payment-summary">
+                      <div className="summary-row">
+                        <span>Duration:</span>
+                        <span>{chargingMinutes} minutes</span>
+                      </div>
+                      <div className="summary-row total">
+                        <span>Total Amount:</span>
+                        <span>₹{chargingMinutes}</span>
+                      </div>
                     </div>
+
+                    {!paymentCompleted ? (
+                      <button 
+                        onClick={handleCompletePayment}
+                        className="start-charging-button"
+                        disabled={processingPayment}
+                      >
+                        {processingPayment ? 'Processing Payment...' : 'Complete Payment'}
+                      </button>
+                    ) : (
+                      <div className="payment-success">
+                        <p className="success-message">✓ Payment Successful!</p>
+                        <button onClick={handleStartCharging} className="start-charging-button">
+                          Start Charging
+                        </button>
+                      </div>
+                    )}
                   </div>
 
-                  {!paymentCompleted ? (
-                    <button 
-                      onClick={handleCompletePayment}
-                      className="start-charging-button"
-                      disabled={processingPayment}
-                    >
-                      {processingPayment ? 'Processing Payment...' : 'Complete Payment'}
-                    </button>
-                  ) : (
-                    <div className="payment-success">
-                      <p className="success-message">✓ Payment Successful!</p>
-                      <button onClick={handleStartCharging} className="start-charging-button">
-                        Start Charging
-                      </button>
+                  {/* Charging Time Estimation */}
+                  <div className="charging-estimation" style={{ 
+                    marginTop: '1rem', 
+                    padding: '1.25rem', 
+                    background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.05) 0%, rgba(139, 92, 246, 0.08) 100%)',
+                    borderRadius: '16px',
+                    border: '2px solid #e5e7eb',
+                    boxShadow: '0 4px 12px rgba(0,0,0,0.08)'
+                  }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem' }}>
+                      <span style={{ fontSize: '1.5rem' }}>🔋</span>
+                      <h4 style={{ margin: 0, color: '#1e3c72', fontSize: '1.1rem' }}>Charging Time Estimation</h4>
                     </div>
-                  )}
-                </div>
+                    <div style={{ 
+                      padding: '1rem', 
+                      background: 'white',
+                      borderRadius: '12px',
+                      marginBottom: '0.75rem'
+                    }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                        <span style={{ color: '#6b7280', fontSize: '0.9rem' }}>Current Battery:</span>
+                        <span style={{ fontWeight: '700', color: '#1e3c72', fontSize: '1rem' }}>{vehicleBattery.toFixed(1)}%</span>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                        <span style={{ color: '#6b7280', fontSize: '0.9rem' }}>Remaining to Full:</span>
+                        <span style={{ fontWeight: '700', color: '#7e22ce', fontSize: '1rem' }}>{(100 - vehicleBattery).toFixed(1)}%</span>
+                      </div>
+                      <div style={{ 
+                        height: '8px', 
+                        background: '#e5e7eb', 
+                        borderRadius: '4px', 
+                        overflow: 'hidden',
+                        marginTop: '0.75rem'
+                      }}>
+                        <div style={{ 
+                          height: '100%', 
+                          width: `${vehicleBattery}%`,
+                          background: vehicleBattery < 30 ? 'linear-gradient(90deg, #ef4444 0%, #dc2626 100%)' :
+                                     vehicleBattery < 70 ? 'linear-gradient(90deg, #f59e0b 0%, #d97706 100%)' :
+                                     'linear-gradient(90deg, #10b981 0%, #059669 100%)',
+                          transition: 'width 0.3s ease'
+                        }}></div>
+                      </div>
+                    </div>
+                    <div style={{ 
+                      padding: '1rem',
+                      background: 'linear-gradient(135deg, #7e22ce 0%, #6b21a8 100%)',
+                      borderRadius: '12px',
+                      color: 'white',
+                      textAlign: 'center'
+                    }}>
+                      <p style={{ margin: '0 0 0.5rem 0', fontSize: '0.85rem', opacity: 0.9 }}>Estimated Time to Full Charge</p>
+                      <p style={{ 
+                        margin: 0, 
+                        fontSize: '1.8rem', 
+                        fontWeight: '800',
+                        textShadow: '0 2px 4px rgba(0,0,0,0.2)'
+                      }}>
+                        {vehicleBattery >= 100 ? '⚡ Fully Charged!' : 
+                         (() => {
+                           // More realistic charging calculation: 0.5% per 7 minutes (420 seconds)
+                           const totalSeconds = (100 - vehicleBattery) / 0.5 * 420;
+                           const totalMinutes = totalSeconds / 60;
+                           const hours = Math.min(Math.floor(totalMinutes / 60), 8);
+                           const mins = Math.ceil(totalMinutes % 60);
+                           return `≈ ${hours} hrs ${mins} min`;
+                         })()}
+                      </p>
+                      <p style={{ 
+                        margin: '0.5rem 0 0 0', 
+                        fontSize: '0.75rem', 
+                        opacity: 0.8,
+                        fontStyle: 'italic'
+                      }}>
+                        {(() => {
+                          const totalSeconds = (100 - vehicleBattery) / 0.5 * 420;
+                          const totalMinutes = totalSeconds / 60;
+                          return totalMinutes > 480 ? 
+                            'Maximum display: 8 hours (Actual time may be longer)' :
+                            'Based on standard EV charging rate';
+                        })()}
+                      </p>
+                    </div>
+                    {vehicleBattery < 30 && (
+                      <div style={{ 
+                        marginTop: '0.75rem',
+                        padding: '0.75rem',
+                        background: 'rgba(239, 68, 68, 0.1)',
+                        borderLeft: '3px solid #ef4444',
+                        borderRadius: '8px'
+                      }}>
+                        <p style={{ margin: 0, color: '#dc2626', fontSize: '0.85rem', fontWeight: '600' }}>
+                          ⚠️ Low Battery: Recommend charging for at least {Math.ceil((50 - vehicleBattery) / 0.5 * 10 / 60)} hours to reach 50%
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </>
               )}
 
               {nearbyStations.length > 0 && (
